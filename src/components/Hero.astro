@@ -5,31 +5,56 @@ import HeroType from "./HeroType.astro";
 import Steam from "./Steam.astro";
 ---
 
-<section class="hero-section grid overflow-hidden h-[25vh] sm:h-[30vh] lg:h-[45vh] xl:h-[55vh] 2xl:h-[68vh] w-full bg-dark">
-  <HeroPath />
-  <HeroType />
-  <img
-    src="/img/hero/am-desk.jpg"
-    alt="Hero Image"
-    class="w-full animate-fade-in-slow col-start-1 row-start-1 opacity-0"
-  />
+<!--
+  Box shape drives layout (not vh). Stage = photo + line art + steam in one
+  coordinate space, sized like object-fit: cover, so crops move together.
+-->
+<section
+  class="hero-section relative w-full overflow-hidden bg-dark aspect-4/5 sm:aspect-4/3 md:aspect-3/2 max-h-[90svh]"
+>
+  <div class="hero-stage">
+    <img
+      src="/img/hero/am-desk.jpg"
+      alt="Top-down view of my desk: monitor, speakers, synths, keyboard and coffee"
+      class="block w-full h-auto animate-fade-in-slow opacity-0"
+    />
+    <!-- lines hand off to photo: fade out while photo fades in -->
+    <div class="absolute inset-0 animate-fade-out-slow">
+      <HeroPath />
+    </div>
+    <Steam />
+    <!-- photo coords: empty mat area between monitor stand and keyboard -->
+    <div class="absolute left-1/2 top-[49%] z-10 w-max -translate-x-1/2 -translate-y-1/2 px-4">
+      <Tag />
+    </div>
+  </div>
+
   <div
-    class="bg-linear-to-b from-transparent via-transparent to-black col-start-1 row-start-1 h-full w-full"
+    class="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-black pointer-events-none"
   >
   </div>
 
-  <div class="col-start-1 row-start-1 w-full grid place-items-center content-start lg:content-center">
-    <Tag />
-  </div>
-  <Steam />
+  <HeroType />
 </section>
 
 <style>
   .hero-section {
+    container-type: size;
     animation: heroExitImg linear;
     animation-timeline: view();
     animation-range: exit;
   }
+
+  /* cover-fit: fill box, keep photo ratio, focus slightly below centre */
+  .hero-stage {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: max(100cqw, 100cqh * (4000 / 2664));
+    aspect-ratio: 4000 / 2664;
+    transform: translate(-50%, -55%);
+  }
+
   @keyframes heroExitImg {
     0% {
       transform: scale(1);
@@ -39,18 +64,20 @@ import Steam from "./Steam.astro";
     }
   }
 
-  @keyframes fadeInHero {
-    0% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(100px);
-    }
-  }
-
   .animate-fade-in-slow {
     animation: fadeIn 3s ease-out forwards;
     animation-delay: 5s;
+  }
+
+  .animate-fade-out-slow {
+    animation: fadeOut 3s ease-out forwards;
+    animation-delay: 5s;
+  }
+
+  @keyframes fadeOut {
+    to {
+      opacity: 0;
+    }
   }
 
   @keyframes fadeIn {
